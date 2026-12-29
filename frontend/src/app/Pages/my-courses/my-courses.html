@@ -1,0 +1,73 @@
+<div class="container page">
+  <header class="page-head"><h1>My courses</h1></header>
+
+  @if (checkout.error()) {
+    <p class="notice notice--error" role="alert">{{ checkout.error() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="loading" role="status">Loading your courses…</p>
+  } @else if (error()) {
+    <div class="notice notice--error" role="alert">
+      We could not load your courses.
+      <button type="button" class="btn btn--line btn--sm" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    <ul>
+      @for (item of items(); track item.id) {
+        <li class="card">
+          <app-course-cover [image]="item.imageUrl" [category]="item.category" />
+          <div class="body">
+            <div class="top">
+              @if (trackOf(item.category); as t) {
+                <span class="track-name" [class]="t.cssClass">{{ t.name }}</span>
+              }
+              @switch (item.status) {
+                @case ('Pending') { <span class="tag tag--wait">Payment needed</span> }
+                @case ('Cancelled') { <span class="tag tag--bad">Cancelled</span> }
+                @default { <span class="tag tag--ok">{{ item.status }}</span> }
+              }
+            </div>
+            <h2><a [routerLink]="['/courses', item.courseId]">{{ item.courseTitle }}</a></h2>
+            <p class="meta">{{ item.instructorName }}, enrolled {{ item.enrolledAt | date: 'mediumDate' }}</p>
+            <div class="row-actions">
+              @if (item.status === 'Pending') {
+                <button type="button" class="btn btn--sm" [disabled]="checkout.busyCourseId() !== null" (click)="checkout.start(item.courseId)">
+                  {{ checkout.busyCourseId() === item.courseId ? 'Please wait…' : 'Complete payment' }}
+                </button>
+              }
+              <button type="button" class="btn btn--line btn--sm" [attr.aria-expanded]="openId() === item.id" (click)="togglePayments(item.id)">
+                Payment history
+              </button>
+            </div>
+            @if (openId() === item.id) {
+              <div class="payments">
+                @if (paymentsError()) {
+                  <p>We could not load the payments.</p>
+                } @else if (payments(); as list) {
+                  @for (p of list; track p.id) {
+                    <p>
+                      <span>{{ p.createdAt | date: 'medium' }}</span>
+                      <span>{{ p.amountUsd | currency: 'USD' }}</span>
+                      <span class="tag" [class.tag--ok]="p.status === 'Completed'" [class.tag--bad]="p.status === 'Failed'">{{ p.status }}</span>
+                    </p>
+                  } @empty {
+                    <p>No payments for this course.</p>
+                  }
+                } @else {
+                  <p>Loading…</p>
+                }
+              </div>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">
+          <h2>No courses yet</h2>
+          <p>Courses appear here after you enroll.</p>
+          <a routerLink="/courses" class="btn">Browse courses</a>
+        </li>
+      }
+    </ul>
+  }
+</div>

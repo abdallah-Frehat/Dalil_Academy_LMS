@@ -1,0 +1,61 @@
+<div class="container page">
+  <header class="page-head">
+    <h1>Courses</h1>
+    <p>Filter by track or price, then open a course to see its details.</p>
+  </header>
+
+  <div class="tracks" role="group" aria-label="Track">
+    <button type="button" [attr.aria-pressed]="!category()" (click)="selectTrack(null)">All tracks</button>
+    @for (track of tracks; track track.code) {
+      <button type="button" [attr.aria-pressed]="category() === track.code" (click)="selectTrack(track.code)">
+        <span class="track-name" [class]="track.cssClass">{{ track.name }}</span>
+      </button>
+    }
+  </div>
+
+  <form class="filters" (ngSubmit)="loadCourses()">
+    <div class="field grow">
+      <label for="search">Title</label>
+      <input id="search" type="search" class="input" name="search" placeholder="Search by title" [(ngModel)]="search" />
+    </div>
+    <div class="field price">
+      <label for="min">Min price</label>
+      <input id="min" type="number" class="input" name="minPrice" min="0" placeholder="0" [(ngModel)]="minPrice" />
+    </div>
+    <div class="field price">
+      <label for="max">Max price</label>
+      <input id="max" type="number" class="input" name="maxPrice" min="0" placeholder="Any" [(ngModel)]="maxPrice" />
+    </div>
+    <button type="submit" class="btn">Search</button>
+  </form>
+
+  @if (loading()) {
+    <p class="loading" role="status">Loading courses…</p>
+  } @else if (errorMessage()) {
+    <div class="notice notice--error" role="alert">
+      {{ errorMessage() }}
+      <button type="button" class="btn btn--line btn--sm" (click)="loadCourses()">Try again</button>
+    </div>
+  } @else {
+    @if (courses().length) {
+      <p class="count">{{ totalCount() }} {{ totalCount() === 1 ? 'course' : 'courses' }}</p>
+    }
+    <div class="grid-cards">
+      @for (item of courses(); track item.id) {
+        <app-course-card [course]="item" />
+      }
+    </div>
+    @if (!courses().length) {
+      <div class="empty">
+        <h2>No courses match</h2>
+        <p>Try another track or a wider price range.</p>
+        <button type="button" class="btn btn--line" (click)="clearFilters()">Clear filters</button>
+      </div>
+    }
+    @if (totalPages() > 1) {
+      <div class="pages">
+        <app-pagination [currentPage]="currentPage()" [totalPages]="totalPages()" [loading]="loading()" (pageChange)="loadCourses($event)" />
+      </div>
+    }
+  }
+</div>

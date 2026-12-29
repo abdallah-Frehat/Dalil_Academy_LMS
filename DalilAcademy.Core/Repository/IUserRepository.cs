@@ -8,7 +8,7 @@ namespace DalilAcademy.Core.Repository
     public interface IUserRepository
     {
         Task<User?> GetByEmailAsync(string email);
-        Task AddAsync(User newuser); // تم توحيدها لتكون AddAsync فقط
+        Task AddAsync(User newuser);
         Task<User> UpdateAsync(int id, User updatedUser);
         Task<User> DeleteAsync(int id);
     }

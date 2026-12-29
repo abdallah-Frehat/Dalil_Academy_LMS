@@ -1,0 +1,10 @@
+<div class="shell">
+  <app-admin-sidebar [class.is-open]="menuOpen()" (click)="menuOpen.set(false)" />
+  @if (menuOpen()) {
+    <div class="scrim" (click)="menuOpen.set(false)"></div>
+  }
+  <div class="content">
+    <app-admin-header [menuOpen]="menuOpen()" (toggleMenu)="menuOpen.set(!menuOpen())" />
+    <div class="inner"><router-outlet /></div>
+  </div>
+</div>

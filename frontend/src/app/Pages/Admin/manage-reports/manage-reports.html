@@ -1,0 +1,44 @@
+<header class="page-head">
+  <h1>Reports</h1>
+  <p>Enrollments and payments across the academy.</p>
+</header>
+
+@if (summary(); as s) {
+  <div class="layout">
+    <section class="card card--pad">
+      <h2>Most enrolled courses</h2>
+      <ol>
+        @for (c of s.topCourses; track c.courseId) {
+          <li>
+            <span>{{ c.title }}</span>
+            <strong>{{ c.enrollments }}</strong>
+            <div class="bar" aria-hidden="true"><i [style.width.%]="(c.enrollments / maxEnrollments()) * 100"></i></div>
+          </li>
+        } @empty {
+          <li class="none">No active enrollments yet.</li>
+        }
+      </ol>
+    </section>
+    <section class="card card--pad">
+      <h2>Totals</h2>
+      <dl>
+        <div><dt>Completed payments</dt><dd>{{ s.revenueUsd | currency: 'USD' }}</dd></div>
+        <div><dt>Active enrollments</dt><dd>{{ s.activeEnrollments }}</dd></div>
+        <div><dt>Students</dt><dd>{{ s.totalStudents }}</dd></div>
+        <div><dt>Instructors</dt><dd>{{ s.totalInstructors }}</dd></div>
+        <div><dt>Courses</dt><dd>{{ s.totalCourses }}</dd></div>
+      </dl>
+    </section>
+  </div>
+  <section class="card">
+    <h2 class="pay-title">Last 10 payments</h2>
+    <app-payments-table [payments]="s.recentPayments" />
+  </section>
+} @else if (error()) {
+  <div class="notice notice--error" role="alert">
+    We could not load the reports.
+    <button type="button" class="btn btn--line btn--sm" (click)="load()">Try again</button>
+  </div>
+} @else {
+  <p class="loading" role="status">Loading…</p>
+}

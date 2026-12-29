@@ -1,88 +1,132 @@
-﻿DalilAcademy.API - LMS Backend (PayPal Integration)
+# Dalil Academy API
 
-An ASP.NET Core 10 Web API for the Dalil Academy Learning Management System (LMS),
-extended from the core LMS project using Clean Architecture, 
-EF Core with PostgreSQL, JWT Authentication, and a PayPal Sandbox Payment Gateway (`Orders API v2`).
+The backend of the Dalil Academy LMS: an ASP.NET Core 10 Web API with PostgreSQL, JWT login and PayPal checkout.
+The Angular frontend lives in its own project, `Dalil_Academy_LMS`.
 
+## Structure
 
-Key Features & Architecture
+| Project | Contains |
+| --- | --- |
+| `DalilAcademy.Core` | Entities, DTOs, interfaces, validators |
+| `DalilAcademy.Infra` | EF Core context, migrations, repositories, services, PayPal gateway |
+| `DalilAcademy.API` | Controllers, error handling, startup |
 
-- Clean Architecture:Strict separation of concerns across `Core` (Entities, Enums, Interfaces, DTOs), 
-`Infra` (EF Core DbContext, Repositories, `PayPalPaymentGateway`, `PaymentService`),
-and `API` (Controllers, `GlobalExceptionHandler`).
--Enrollment Status & Payment Tracking:
-1-Enrollment Statuses:Stored as strings in PostgreSQL (`HasConversion<string>()`) with `Pending`
-and `Paid` states. Paid enrollments cannot be deleted.
-2-One-to-Many Relationship: A single `Enrollment` can have multiple independent `Payment` 
-attempts (`Created`, `Completed`, `Failed`), each tracked with a unique `PayPalOrderId`.
-- Backend-Driven Pricing & Currency Conversion:** Prevents client-side price tampering by
-fetching the exact course price from the database and converting currency using the fixed 
-rate: `1 JOD = 1.41 USD`.
-- PayPal Orders API v2 Flow:
-  1. Authenticate via OAuth 2.0 Client Credentials to obtain a Bearer Token.
-  2. Create a PayPal Order (valid for 3 hours) and return order details / Approval URL.
-  3. Capture the payment and verify `COMPLETED` status before updating `Payment` to `Completed` and `Enrollment` to `Paid`.
-- Global Error Handling:** Standardized HTTP status codes (`200 OK`, `400 Bad Request`, `404 Not Found`, `409 Conflict` for already paid enrollments, `503 Service Unavailable` when PayPal is unreachable).
+## Requirements
 
--Bonus Features Implemented
+- .NET 10 SDK
+- PostgreSQL
+- EF Core tools: `dotnet tool install --global dotnet-ef`
+- A PayPal Developer sandbox account (optional, see [Checkout without PayPal](#checkout-without-paypal))
 
-In addition to the core LMS requirements, the following optional bonus features are fully integrated:
-1- Course Search & Filtering (`GET /api/Courses?search=...`):** Allows users to efficiently search and filter available courses by keywords alongside pagination.
-2- Enrollment Payment History (`GET /api/enrollments/{id}/payments`):** Retrieves the complete payment history for a specific enrollment, returning all associated payment attempts sorted chronologically from newest to oldest.
- Tech Stack
+## Setup
 
-1-Framework: ASP.NET Core 10 Web API
-2-Database: PostgreSQL & Entity Framework Core
-3-HTTP Client: Built-in `HttpClient` & `System.Net.Http.Json` (Typed HttpClient)
-4-Security: JWT Authentication, BCrypt, and .NET User Secrets
-5-Documentation: Swagger /Postman
+Run every command from the solution folder (the one that contains `DalilAcademy.slnx`).
 
+### 1. Settings
 
+`appsettings.json` is not in the repository, so a fresh clone gets its settings from user secrets:
 
- Security & User Secrets Setup
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=DalilAcademyDb;Username=postgres;Password=YOUR_DB_PASSWORD" --project DalilAcademy.API
+dotnet user-secrets set "Jwt:Key" "A_RANDOM_SECRET_OF_AT_LEAST_32_CHARACTERS" --project DalilAcademy.API
+dotnet user-secrets set "Jwt:Issuer" "DalilAcademyAPI" --project DalilAcademy.API
+dotnet user-secrets set "Jwt:Audience" "DalilAcademyClient" --project DalilAcademy.API
+dotnet user-secrets set "Jwt:ExpiresInHours" "5" --project DalilAcademy.API
+dotnet user-secrets set "PayPal:BaseUrl" "https://api-m.sandbox.paypal.com" --project DalilAcademy.API
+dotnet user-secrets set "PayPal:ClientId" "YOUR_SANDBOX_CLIENT_ID" --project DalilAcademy.API
+dotnet user-secrets set "PayPal:Secret" "YOUR_SANDBOX_SECRET" --project DalilAcademy.API
+dotnet user-secrets set "ExchangeRate:BaseUrl" "https://v6.exchangerate-api.com/v6/" --project DalilAcademy.API
+dotnet user-secrets set "ExchangeRate:ApiKey" "YOUR_EXCHANGERATE_API_KEY" --project DalilAcademy.API
+```
 
-No sensitive keys or credentials are stored in `appsettings.json` or committed to the repository. 
-All secrets are managed locally via .NET User Secrets.
+| Optional setting | Default | Purpose |
+| --- | --- | --- |
+| `Frontend:BaseUrl` | `http://localhost:4200` | The address PayPal returns to, and the allowed CORS origin outside Development (Development accepts any localhost port) |
+| `PayPal:UseFakeGateway` | `false` | Skips PayPal, in Development only |
 
-Run the following commands inside the `DalilAcademy.API` project directory before running the app:
+### 2. Database
 
+Stop the API first, then:
 
-dotnet user-secrets init
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;
-Database=DalilAcademyDb;Username=postgres;Password=YOUR_DB_PASSWORD"
-dotnet user-secrets set "Jwt:Key" "YOUR_SUPER_SECRET_JWT_KEY"
-dotnet user-secrets set "PayPal:ClientId" "YOUR_PAYPAL_SANDBOX_CLIENT_ID"
-dotnet user-secrets set "PayPal:Secret" "YOUR_PAYPAL_SANDBOX_CLIENT_SECRET"
-dotnet user-secrets set "PayPal:BaseUrl" "[https://api-m.sandbox.paypal.com]
-(https://api-m.sandbox.paypal.com)"
+```powershell
+dotnet ef database update --project DalilAcademy.Infra --startup-project DalilAcademy.API
+```
 
+An empty database also gets sample data and an admin account, `admin@dalil.com` with the password `Admin@123`.
+That password is for development only. Before you create a real database, choose another one in the same terminal:
 
-- Getting Started & Running the Project
-Prerequisites.NET 10 PostgreSQL PayPal Developer Sandbox account
-Installation Steps
-1-Clone the repository:Bashgit clone [https://github.com/abdallah-Frehat/DalilAcademy.API.git]
-(https://github.com/abdallah-Frehat/DalilAcademy.API.git) cd DalilAcademy.API
-2-Configure User Secrets:
-Set up your database connection string, JWT key, and PayPal Sandbox credentials as shown in the section above.
-Database Setup & Migrations
+```powershell
+$env:DALIL_ADMIN_PASSWORD = "A_STRONG_PASSWORD"
+```
 
-Apply Entity Framework Core migrations to set up your PostgreSQL database schema:
+It has no effect on an admin account that already exists.
 
-1- database update
--Run the Application:
+### 3. Run
 
-1-Open the solution in Visual Studio.
+Start the `https` profile in Visual Studio, or:
 
-2-Click the Run 
+```powershell
+dotnet run --project DalilAcademy.API --launch-profile https
+```
 
-3-Explore and test the endpoints directly through the Swagger UI (e.g., https://localhost:7012/swagger)
+The API runs on `https://localhost:7012`, and Swagger opens at that same address.
+Then start the frontend with `npm start` and open `http://localhost:4200`.
 
- -Main API EndpointsMethodEndpointDescriptionPOST/api/Auth/registerRegister a new user (Admin or Student)
- POST/api/Auth/loginAuthenticate user and receive a JWT Bearer tokenGET/api/CoursesRetrieve available
- coursesPOST/api/Payments/create-orderFetch course price from DB,
- convert (1 JOD = 1.41 USD),
- and create a PayPal OrderPOST/api/Payments/capture-orderCapture PayPal Order,
- mark Payment Completed, 
- and update Enrollment to Paid.
+## Checkout
 
-GitHub Repository: https://github.com/abdallah-Frehat/DalilAcademy.API
+All prices are in US dollars. The server reads the price from the database; the client only sends the course id.
+
+1. `POST /api/Payments/create-order` with `{ "courseId": 1 }` returns `paypalOrderId` and `approvalUrl`.
+2. The frontend sends the student to `approvalUrl` to approve the payment on PayPal.
+3. PayPal returns to `{Frontend:BaseUrl}/checkout/return?token=ORDER_ID`.
+4. `POST /api/Payments/capture-order` with `{ "paypalOrderId": "ORDER_ID" }` takes the payment. When PayPal confirms it,
+   the payment becomes `Completed` and the enrollment becomes `Active`.
+
+Free courses skip PayPal: step 1 enrolls the student at once and `approvalUrl` is `null`.
+
+- Enrollment status: `Pending`, `Active`, `Completed`, `Cancelled`
+- Payment status: `Pending`, `Completed`, `Failed`
+
+### Checkout without PayPal
+
+```powershell
+dotnet user-secrets set "PayPal:UseFakeGateway" "true" --project DalilAcademy.API
+```
+
+Every payment then succeeds without contacting PayPal. The setting is ignored outside Development.
+
+## Endpoints
+
+Send the token as `Authorization: Bearer <token>`. Lists named `paged` accept `page` and `pageSize` (up to 50).
+
+| Method | Path | Access |
+| --- | --- | --- |
+| POST | `/api/Auth/register` (always creates a Student) | Public |
+| POST | `/api/Auth/login` | Public |
+| GET | `/api/Courses`, `/api/Courses/{id}` | Public |
+| GET | `/api/Courses/paged?search=&minPrice=&maxPrice=&category=` (`FS`, `QA` or `Data`) | Public |
+| GET | `/api/Courses/{id}/instructor` | Logged in |
+| POST, PUT, DELETE | `/api/Courses`, `/api/Courses/{id}` | Admin |
+| POST | `/api/Courses/upload-image` (JPG, PNG, GIF or WebP, up to 2 MB) | Admin |
+| GET | `/api/Instructors`, `/api/Instructors/{id}` | Public |
+| POST, PUT, DELETE | `/api/Instructors`, `/api/Instructors/{id}` | Admin |
+| GET | `/api/Students/me` | Logged in |
+| GET, POST, PUT, DELETE | the rest of `/api/Students` | Admin |
+| GET | `/api/Enrollments/me` | Logged in |
+| GET | `/api/Enrollments/{id}`, `/api/Enrollments/{id}/payments` | Owner or Admin |
+| GET, POST, PUT, DELETE | the rest of `/api/Enrollments` | Admin |
+| POST | `/api/Payments/create-order`, `/api/Payments/capture-order` | Student |
+| POST | `/api/Contact` | Public |
+| GET | `/api/Contact/paged` | Admin |
+| GET | `/api/Reports/summary` | Admin |
+| POST | `/api/Currency/convert` | Public |
+
+Common error codes: `400` invalid data, `401` not logged in or wrong password, `403` not allowed, `404` not found,
+`409` conflict (for example, already enrolled), `503` PayPal unavailable.
+
+## Before deploying
+
+- Set `Frontend:BaseUrl` to the real site address.
+- Use live PayPal credentials and `PayPal:BaseUrl` = `https://api-m.paypal.com`.
+- Set `DALIL_ADMIN_PASSWORD` before creating the database.
+- User secrets work in Development only; use environment variables on the server, for example `Jwt__Key`.

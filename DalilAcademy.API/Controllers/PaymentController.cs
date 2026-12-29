@@ -21,19 +21,7 @@ public class PaymentsController(IPaymentService paymentService) : ControllerBase
             return Unauthorized("User ID is missing or invalid in token");
         }
 
-        try
-        {
-            var result = await paymentService.CreateOrderAsync(userId, request);
-            return Ok(result);
-        }
-        catch (ConflictException ex) 
-        {
-            return Conflict(new { error = ex.Message });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { Error = ex.Message });
-        }
+        return Ok(await paymentService.CreateOrderAsync(userId, request));
     }
 
     [HttpPost("capture-order")]

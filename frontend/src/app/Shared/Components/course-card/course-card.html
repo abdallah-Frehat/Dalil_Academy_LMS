@@ -1,0 +1,26 @@
+<article class="card">
+  <app-course-cover [image]="course().imageUrl" [category]="course().category" />
+  <button
+    type="button"
+    class="fav"
+    [class.is-active]="isFavorite()"
+    [attr.aria-pressed]="isFavorite()"
+    [attr.aria-label]="'Save ' + course().title"
+    (click)="toggleFavorite()"
+  >
+    <span class="icon" [class.icon--fill]="isFavorite()" aria-hidden="true">favorite</span>
+  </button>
+  <div class="body">
+    @if (track(); as t) {
+      <span class="track-name" [class]="t.cssClass">{{ t.name }}</span>
+    }
+    <h3><a [routerLink]="['/courses', course().id]">{{ course().title }}</a></h3>
+    @if (course().description) {
+      <p class="desc">{{ course().description }}</p>
+    }
+    <div class="foot">
+      <span class="by">{{ course().instructorName }}</span>
+      <span class="price">{{ course().price ? (course().price | currency: 'USD') : 'Free' }}</span>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,33 @@
+<div class="auth">
+  <div class="side">
+    <a class="brand" routerLink="/"><img src="/assets/img/dalil-mark.svg" alt="" width="40" height="40" /> Dalil Academy</a>
+    <p class="pitch">Pick up where you left off.</p>
+  </div>
+  <div class="panel">
+    <form [formGroup]="loginform" (ngSubmit)="submit()" novalidate>
+      <h1>Log in</h1>
+      @if (serverError()) {
+        <p class="notice notice--error" role="alert">{{ serverError() }}</p>
+      } @else if (registered) {
+        <p class="notice notice--ok" role="status">Your account is ready. Log in to continue.</p>
+      }
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" class="input" formControlName="email" autocomplete="email" />
+        @if (loginform.controls.email.invalid && loginform.controls.email.touched) {
+          <small class="field-error">Enter a valid email address.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" class="input" formControlName="password" autocomplete="current-password" />
+        @if (loginform.controls.password.invalid && loginform.controls.password.touched) {
+          <small class="field-error">Enter your password.</small>
+        }
+      </div>
+      <label class="check"><input type="checkbox" formControlName="rememberDevice" /> Keep me logged in on this device</label>
+      <button type="submit" class="btn btn--block" [disabled]="submitting()">{{ submitting() ? 'Logging in…' : 'Log in' }}</button>
+      <p class="alt">New here? <a routerLink="/register" [queryParams]="{ returnUrl }">Create an account</a></p>
+    </form>
+  </div>
+</div>

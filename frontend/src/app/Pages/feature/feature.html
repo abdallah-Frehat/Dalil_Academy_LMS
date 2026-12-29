@@ -1,0 +1,22 @@
+<section id="tracks" class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>Three tracks, one starting point</h2>
+      <p>You don’t need to know the whole map. Choose the kind of work you want to do and start there.</p>
+    </div>
+    <div class="tracks">
+      @for (track of tracks; track track.code) {
+        <a class="track" [class]="track.cssClass" routerLink="/courses" [queryParams]="{ category: track.code }">
+          <h3>{{ track.name }}</h3>
+          <p>{{ track.summary }}</p>
+          <ul>
+            @for (topic of track.topics; track topic) {
+              <li>{{ topic }}</li>
+            }
+          </ul>
+          <span class="go">See {{ track.name }} courses <span class="icon" aria-hidden="true">arrow_forward</span></span>
+        </a>
+      }
+    </div>
+  </div>
+</section>

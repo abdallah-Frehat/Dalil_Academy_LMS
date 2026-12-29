@@ -6,15 +6,16 @@ using DalilAcademy.Infra.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace DalilAcademy.Infra.Repository
 {
     public class CourseRepository(AppDbContext db) : ICourseRepository
     {
-       
-        // استخدام الpagination
-        public async Task<PageResult<CourseResponseDTO>> GetPagedAsync(int page, int pageSize, decimal? minPrice, decimal? maxPrice)
+        // استخدام الـ pagination
+        public async Task<PageResult<CourseResponseDTO>> GetPagedAsync(int page, int pageSize,
+            decimal? minPrice, decimal? maxPrice, string? search, string? category)
         {
             var query = db.Courses.AsQueryable();
 
@@ -27,34 +28,48 @@ namespace DalilAcademy.Infra.Repository
             {
                 query = query.Where(c => c.Price <= maxPrice.Value);
             }
-            var count = await db.Courses.CountAsync();
 
-            var items = await db.Courses
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var searchTerm = search.Trim().ToLower();
+                query = query.Where(c => c.Title.ToLower().Contains(searchTerm));
+            }
+
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                query = query.Where(c => c.Category == category);
+            }
+
+            var count = await query.CountAsync();
+
+            var items = await query
                 .OrderBy(c => c.Id)
-                .Skip((page - 1) * pageSize) 
+                .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .Select(c => new CourseResponseDTO(
                     c.Id,
                     c.Title,
                     c.Price,
                     c.Instructor!.FullName,
-                    c.ImageUrl
+                    c.ImageUrl,
+                    c.Category,
+                    c.Description
                 ))
                 .ToListAsync();
 
-            return new PageResult<CourseResponseDTO>(items, count, page, pageSize);
+            return new PageResult<CourseResponseDTO>(items, page, pageSize, count);
         }
+
         //-----------------------------------------------------------
         public async Task<List<CourseResponseDTO>> GetAllAsync()
         {
-            // return await db.Courses.Include(c => c.Instructor).ToListAsync();استخدام  ال Include
+            // return await db.Courses.Include(c => c.Instructor).ToListAsync(); استخدام الـ Include
 
-            //projection Select استخدام ال
-            var count = await db.Courses.CountAsync();// لمعرفة عدد الكورسات الموجودة في قاعدة البيانات
-            return await db.Courses.Select(c => new CourseResponseDTO 
-               ( c.Id, c.Title, c.Price, c.Instructor!.FullName, c.ImageUrl
+            // projection Select استخدام الـ
+            var count = await db.Courses.CountAsync(); // لمعرفة عدد الكورسات الموجودة في قاعدة البيانات
+            return await db.Courses.Select(c => new CourseResponseDTO(
+                c.Id, c.Title, c.Price, c.Instructor!.FullName, c.ImageUrl, c.Category, c.Description
             )).ToListAsync();
-
         }
 
         public async Task<Course?> GetByIdAsync(int id)

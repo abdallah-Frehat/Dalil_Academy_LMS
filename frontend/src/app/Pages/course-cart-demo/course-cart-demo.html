@@ -1,0 +1,35 @@
+<div class="cart-container">
+  <h3>Available Courses</h3>
+  @for (course of availableCourses; track course.id) {
+    <div class="course-row">
+      <span>{{ course.title }} - ${{ course.price }}</span>
+      <button
+        type="button"
+        (click)="cartService.addToCart(course)"
+        [disabled]="cartService.isInCart(course.id)"
+      >
+        {{ cartService.isInCart(course.id) ? 'Added' : 'Add to Cart' }}
+      </button>
+    </div>
+  }
+
+  <hr />
+
+  <h3>Course Cart ({{ cartService.cartCount() }})</h3>
+  <p>Total Price: ${{ cartService.totalPrice() }}</p>
+
+  @for (item of cartService.cart(); track item.id) {
+    <div class="course-row">
+      <span>{{ item.title }} - ${{ item.price }}</span>
+      <button type="button" (click)="cartService.removeFromCart(item.id)">
+        Remove
+      </button>
+    </div>
+  } @empty {
+    <p>Your cart is empty.</p>
+  }
+
+  @if (cartService.cartCount() > 0) {
+    <button type="button" (click)="cartService.clearCart()">Clear Cart</button>
+  }
+</div>

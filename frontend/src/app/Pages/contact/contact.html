@@ -1,0 +1,58 @@
+<div class="container page layout">
+  <div>
+    <h1>Contact us</h1>
+    <p class="lead">Have a question about a course or your enrollment? Write to us and we will get back to you.</p>
+    <dl>
+      <div><dt>Hours</dt><dd>Sunday to Thursday, 9:00 AM – 5:00 PM</dd></div>
+      <div><dt>Email</dt><dd><a href="mailto:admin@dalil.com">admin&#64;dalil.com</a></dd></div>
+      <div><dt>Location</dt><dd>Amman, Jordan</dd></div>
+    </dl>
+  </div>
+
+  <form #contactForm="ngForm" class="card card--pad" (ngSubmit)="onSubmit(contactForm)" novalidate>
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" class="input" autocomplete="name" [(ngModel)]="contact.name" required minlength="3" maxlength="100" #nameInput="ngModel" />
+      @if (nameInput.invalid && nameInput.touched) {
+        <small class="field-error">Enter your name (at least 3 characters).</small>
+      }
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input appEnglishOnly id="email" type="email" name="email" class="input" autocomplete="email" [(ngModel)]="contact.email" required email #emailInput="ngModel" />
+      @if (emailInput.invalid && emailInput.touched) {
+        <small class="field-error">Enter a valid email address.</small>
+      }
+    </div>
+    <div class="field">
+      <label for="number">Phone number</label>
+      <input appNumbersOnly id="number" type="tel" name="number" class="input" autocomplete="tel" [(ngModel)]="contact.number" required minlength="7" maxlength="20" #numberInput="ngModel" />
+      @if (numberInput.invalid && numberInput.touched) {
+        <small class="field-error">Enter a phone number with at least 7 digits.</small>
+      }
+    </div>
+    <div class="field">
+      <label for="subject">Subject</label>
+      <input id="subject" name="subject" class="input" [(ngModel)]="contact.subject" required minlength="3" maxlength="200" #subjectInput="ngModel" />
+      @if (subjectInput.invalid && subjectInput.touched) {
+        <small class="field-error">Enter a subject (at least 3 characters).</small>
+      }
+    </div>
+    <div class="field wide">
+      <label for="message">Message</label>
+      <textarea id="message" name="message" class="input" rows="6" [(ngModel)]="contact.message" required minlength="20" maxlength="4000" #messageInput="ngModel"></textarea>
+      @if (messageInput.invalid && messageInput.touched) {
+        <small class="field-error">Write at least 20 characters.</small>
+      }
+    </div>
+    <div class="wide" aria-live="polite">
+      @if (sent()) {
+        <p class="notice notice--ok">Message sent. Thank you for writing to us.</p>
+      }
+      @if (error()) {
+        <p class="notice notice--error">{{ error() }}</p>
+      }
+    </div>
+    <button type="submit" class="btn" [disabled]="sending()">{{ sending() ? 'Sending…' : 'Send message' }}</button>
+  </form>
+</div>

@@ -1,0 +1,20 @@
+<app-hero />
+<app-feature />
+@if (courses().length) {
+  <section class="section section--mist">
+    <div class="container">
+      <div class="section-head section-head--row">
+        <h2>Courses open now</h2>
+        <a routerLink="/courses">See all courses</a>
+      </div>
+      <div class="grid-cards">
+        @for (course of courses(); track course.id) {
+          <app-course-card [course]="course" />
+        }
+      </div>
+    </div>
+  </section>
+}
+<app-pricing />
+<app-about />
+<app-clients />

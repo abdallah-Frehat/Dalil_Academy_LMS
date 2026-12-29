@@ -2,6 +2,7 @@
 using DalilAcademy.Core.Entities;
 using DalilAcademy.Core.Service;
 using DalilAcademy.Infra.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 
@@ -56,16 +57,18 @@ namespace DalilAcademy.API.Controllers
         }
         // Create
         [HttpPost]
+        [Authorize(Roles = Roles.Admin)]
         //public async Task<ActionResult<Instructor>> CreateAsync(Instructor instructor)دون استخدام  ال DTO
         public async Task<ActionResult<InstructorResponseDTO>> CreateAsync(CreateInstructorDTO createDto)
         {
             // instructor.Id = _instructors.Count == 0 ? 1 : _instructors.Max(i => i.Id) + 1;
             // _instructors.Add(instructor);
             var createdInstructor = await instructorService.CreateAsync(createDto);
-            return CreatedAtAction(nameof(GetByIdAsync), new { id = createdInstructor.Id }, createdInstructor);
+            return CreatedAtAction("GetById", new { id = createdInstructor.Id }, createdInstructor);
         }
         //// Update
         [HttpPut]
+        [Authorize(Roles = Roles.Admin)]
         [Route("{id:int}")]
         //public async Task<ActionResult> UpdateAsync(int id, Instructor updatedInstructor)دون استخدام  ال DTO
         public async Task<ActionResult<InstructorResponseDTO>> UpdateAsync(int id, UpdateInstructorDTO updateDto)
@@ -76,6 +79,7 @@ namespace DalilAcademy.API.Controllers
 
         // Delete
         [HttpDelete]
+        [Authorize(Roles = Roles.Admin)]
         [Route("{id:int}")]
         public async Task<ActionResult> DeleteAsync(int id)
         {

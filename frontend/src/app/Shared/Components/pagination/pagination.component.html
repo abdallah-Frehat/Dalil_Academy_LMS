@@ -1,0 +1,9 @@
+<nav class="pager" aria-label="Pages">
+  <button type="button" class="btn btn--line btn--sm" [disabled]="loading() || currentPage() <= 1" (click)="onPrevious()">
+    Previous
+  </button>
+  <span>Page {{ currentPage() }} of {{ totalPages() || 1 }}</span>
+  <button type="button" class="btn btn--line btn--sm" [disabled]="loading() || currentPage() >= totalPages()" (click)="onNext()">
+    Next
+  </button>
+</nav>

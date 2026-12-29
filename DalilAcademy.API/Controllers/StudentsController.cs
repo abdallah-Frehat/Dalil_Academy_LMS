@@ -18,6 +18,7 @@ using System.Security.Claims;
           public class StudentsController(IStudentService studentService) : ControllerBase
         {
         [HttpGet("user/{userId}")]
+        [Authorize(Roles = Roles.Admin)]
         public async Task<ActionResult<StudentResponseDTO>> GetByUserId(string userId)
         {
             var studentResponse = await studentService.GetByUserIdAsync(userId);

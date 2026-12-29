@@ -16,6 +16,7 @@ namespace DalilAcademy.Infra.Data
         public DbSet<Enrollment> Enrollments => Set<Enrollment>();
         public DbSet<User> Users => Set<User>();
         public DbSet<Payment> Payments => Set<Payment>();
+        public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Student>()
@@ -33,7 +34,9 @@ namespace DalilAcademy.Infra.Data
                     context.Set<User>().Add(new User
                     {
                         Email = "admin@dalil.com",
-                        PasswordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123"),
+                        PasswordHash = BCrypt.Net.BCrypt.HashPassword(
+                            // كلمة السر الافتراضية للتطوير فقط، حدّد المتغير قبل إنشاء قاعدة بيانات للنشر
+                            Environment.GetEnvironmentVariable("DALIL_ADMIN_PASSWORD") ?? "Admin@123"),
                         Role = Roles.Admin
                     });
                     context.SaveChanges();
@@ -78,8 +81,8 @@ namespace DalilAcademy.Infra.Data
                     {
                         var courses = new List<Course>
                 {
-                    new Course { Title = "FullStack", Price = 150.00m, InstructorId = instructor.Id },
-                    new Course { Title = "QA", Price = 200.00m, InstructorId = instructor.Id }
+                    new Course { Title = "FullStack", Category = "FS", Price = 150.00m, InstructorId = instructor.Id },
+                    new Course { Title = "QA", Category = "QA", Price = 200.00m, InstructorId = instructor.Id }
                 };
                         context.Set<Course>().AddRange(courses);
                         context.SaveChanges();

@@ -1,0 +1,6 @@
+<h2>About this course</h2>
+<p class="text">{{ course()?.description || 'The instructor has not added a description yet.' }}</p>
+@if (track(); as t) {
+  <h3>Part of the {{ t.name }} track</h3>
+  <p class="text">{{ t.summary }}</p>
+}

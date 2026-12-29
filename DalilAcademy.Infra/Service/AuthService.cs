@@ -3,20 +3,20 @@ using DalilAcademy.Core.Entities;
 using DalilAcademy.Core.Repository;
 using DalilAcademy.Core.Security;
 using DalilAcademy.Core.Service;
-using DalilAcademy.Infra.Repository;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using static DalilAcademy.Core.DTOs.Auth;
 
 namespace DalilAcademy.Infra.Service
 {
-    public class AuthService(IUserRepository userRepository, IStudentRepository studentRepository, 
-     IPasswordHasher passwordHasher, ITokenService tokenService) : IAuthService
+    public class AuthService(
+        IUserRepository userRepository,
+        IStudentRepository studentRepository,
+        IPasswordHasher passwordHasher,
+        ITokenService tokenService) : IAuthService
     {
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto dto)
         {
-            var user = await userRepository.GetByEmailAsync(dto.Email);
+            var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
+            var user = await userRepository.GetByEmailAsync(normalizedEmail);
 
             if (user is null || !passwordHasher.VerifyPassword(dto.Password, user.PasswordHash))
             {
@@ -27,11 +27,13 @@ namespace DalilAcademy.Infra.Service
 
             return new LoginResponseDto(token, expiresAt, user.Role);
         }
+
         public async Task<RegisterDto> RegisterAsync(RegisterDto registerDto)
         {
-            //نتاكد  انه  ما  اتكرر الكود انه  مو  موجود  من  قبل    
-            var existingUser = await userRepository.GetByEmailAsync(registerDto.Email);
-            if (existingUser != null)
+            var normalizedEmail = registerDto.Email.Trim().ToLowerInvariant();
+
+            var existingUser = await userRepository.GetByEmailAsync(normalizedEmail);
+            if (existingUser is not null)
             {
                 throw new InvalidOperationException("Email is already registered.");
             }
@@ -40,28 +42,28 @@ namespace DalilAcademy.Infra.Service
 
             var newUser = new User
             {
-                Email = registerDto.Email,
+                Email = normalizedEmail,
                 PasswordHash = passwordHash,
-                Role = Roles.Student //نختار انه  يكون  طالب  عشان  امن  النظام  
+                Role = Roles.Student // نختار أنه يكون طالب عشان أمن النظام
             };
 
             await userRepository.AddAsync(newUser);
 
             var student = new Student
             {
-                FullName = registerDto.FullName,
-                Email = registerDto.Email,
-                PhoneNumber = registerDto.PhoneNumber,
-                UserId = newUser.Id 
+                FullName = registerDto.FullName.Trim(),
+                Email = normalizedEmail,
+                PhoneNumber = registerDto.PhoneNumber.Trim(),
+                UserId = newUser.Id
             };
 
             await studentRepository.AddAsync(student);
 
-            var (token, expiresAt) = tokenService.CreateToken(newUser);
+            _ = tokenService.CreateToken(newUser);
 
             return new RegisterDto(
                 newUser.Email,
-                registerDto.password, 
+                string.Empty,
                 student.FullName,
                 student.PhoneNumber,
                 newUser.Role

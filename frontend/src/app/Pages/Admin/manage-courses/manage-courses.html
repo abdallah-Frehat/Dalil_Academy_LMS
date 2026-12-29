@@ -1,0 +1,67 @@
+<header class="page-head head">
+  <div>
+    <h1>Courses</h1>
+    <p>{{ totalCount() }} in the catalog</p>
+  </div>
+  <button type="button" class="btn" (click)="openDialog()"><span class="icon" aria-hidden="true">add</span> Add course</button>
+</header>
+
+@if (errorMessage()) {
+  <div class="notice notice--error" role="alert">
+    {{ errorMessage() }}
+    <button type="button" class="btn btn--line btn--sm" (click)="loadCourses()">Reload</button>
+  </div>
+}
+
+@if (loading()) {
+  <p class="loading" role="status">Loading courses…</p>
+} @else {
+  <div class="card table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Course</th><th>Track</th><th>Instructor</th><th class="num">Price</th><th><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        @for (item of courses(); track item.id) {
+          <tr>
+            <td>
+              <div class="course">
+                <app-course-cover [image]="item.imageUrl" [category]="item.category" />
+                <strong>{{ item.title }}</strong>
+              </div>
+            </td>
+            <td>
+              @if (trackOf(item.category); as t) {
+                <span class="track-name" [class]="t.cssClass">{{ t.name }}</span>
+              } @else {
+                <span class="muted">Not set</span>
+              }
+            </td>
+            <td>{{ item.instructorName }}</td>
+            <td class="num">{{ item.price ? (item.price | currency: 'USD') : 'Free' }}</td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn--line btn--sm" [attr.aria-label]="'Edit ' + item.title" (click)="openUpdateDialog(item.id)">Edit</button>
+                <button type="button" class="btn btn--danger btn--sm" [attr.aria-label]="'Delete ' + item.title" (click)="confirmDialog(item, deletedialog)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="muted">No courses yet. Add the first one.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (totalPages() > 1) {
+    <app-pagination class="pages" [currentPage]="currentPage()" [totalPages]="totalPages()" [loading]="loading()" (pageChange)="loadCourses($event)" />
+  }
+}
+
+<ng-template #deletedialog let-course>
+  <h2 mat-dialog-title>Delete “{{ course.title }}”?</h2>
+  <mat-dialog-content>This removes the course from the catalog. You can’t undo it.</mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" class="btn btn--line btn--sm" [mat-dialog-close]="false">Cancel</button>
+    <button type="button" class="btn btn--danger btn--sm" [mat-dialog-close]="true">Delete course</button>
+  </mat-dialog-actions>
+</ng-template>

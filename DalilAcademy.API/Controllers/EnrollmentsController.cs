@@ -29,6 +29,7 @@ namespace DalilAcademy.API.Controllers
 
         // GetAll
         [HttpGet]
+        [Authorize(Roles = Roles.Admin)]
         //public async Task<ActionResult<List<Enrollment>>> GetAll()دون استخدام  ال DTO
         public async Task<ActionResult<List<EnrollmentResponseDTO>>> GetAll()
 
@@ -55,6 +56,10 @@ namespace DalilAcademy.API.Controllers
 
         public async Task<ActionResult<EnrollmentResponseDTO>> GetById(int id)
         {
+            if (!await CanAccessAsync(id))
+            {
+                return NotFound();
+            }
             var enrollment = await enrollmentService.GetByIdAsync(id);
             if (enrollment == null)
             {
@@ -64,6 +69,7 @@ namespace DalilAcademy.API.Controllers
         }
         // Create
         [HttpPost]
+        [Authorize(Roles = Roles.Admin)]
         //public async Task<ActionResult<Enrollment>> Create(Enrollment enrollment)
         public async Task<ActionResult<EnrollmentResponseDTO>> Create(CreateEnrollmentDTO createDto)
         {
@@ -74,6 +80,7 @@ namespace DalilAcademy.API.Controllers
         }
         //// Update
         [HttpPut]
+        [Authorize(Roles = Roles.Admin)]
         [Route("{id:int}")]
         //public async Task<ActionResult> Update(int id, Enrollment updatedEnrollment)دون استخدام  ال DTO
         public async Task<ActionResult<EnrollmentResponseDTO>> Update(int id, UpdateEnrollmentDTO updateDto)
@@ -84,6 +91,7 @@ namespace DalilAcademy.API.Controllers
 
         // Delete
         [HttpDelete]
+        [Authorize(Roles = Roles.Admin)]
         [Route("{id:int}")]
         public async Task<ActionResult> Delete(int id)
         {
@@ -92,38 +100,46 @@ namespace DalilAcademy.API.Controllers
         }
 
         [HttpGet("me")]
-        public async Task<ActionResult<List<EnrollmentResponseDTO>>> GetMyEnrollments()
+        public async Task<ActionResult<List<MyEnrollmentDTO>>> GetMyEnrollments()
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
             {
                 return Unauthorized();
             }
-            var student = await db.Students.FirstOrDefaultAsync(s => s.UserId == userId);
-            if (student == null)
-            {
-                return NotFound("Student not found");
-            }
+
             var enrollments = await db.Enrollments
-        .Where(e => e.StudentId == student.Id)
-        .Include(e => e.Course)
-        .Select(e => new EnrollmentResponseDTO(
-            e.Id,
-            e.StudentId,
-            e.CourseId,
-            e.EnrolledAt
-        ))
-        .ToListAsync();
+                .Where(e => e.Student.UserId == userId)
+                .OrderByDescending(e => e.EnrolledAt)
+                .Select(e => new MyEnrollmentDTO(
+                    e.Id,
+                    e.CourseId,
+                    e.Course.Title,
+                    e.Course.Instructor!.FullName,
+                    e.Course.ImageUrl,
+                    e.Course.Category,
+                    e.Course.Price,
+                    e.Status.ToString(),
+                    e.EnrolledAt))
+                .ToListAsync();
             return Ok(enrollments);
         }
-        [HttpGet("{id}/payments")]
+
+        [HttpGet("{id:int}/payments")]
         public async Task<ActionResult<IEnumerable<PaymentResponseDto>>> GetEnrollmentPayments(int id)
         {
-            var payments = await paymentService.GetPaymentsByEnrollmentIdAsync(id);
-            return Ok(payments);
+            if (!await CanAccessAsync(id))
+            {
+                return NotFound();
+            }
+            return Ok(await paymentService.GetPaymentsByEnrollmentIdAsync(id));
         }
 
+        // الأدمن يرى كل التسجيلات، والطالب يرى تسجيلاته فقط
+        private async Task<bool> CanAccessAsync(int enrollmentId)
+        {
+            if (User.IsInRole(Roles.Admin)) return true;
+            return int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)
+                && await db.Enrollments.AnyAsync(e => e.Id == enrollmentId && e.Student.UserId == userId);
+        }
     }
 }
-
-

@@ -1,0 +1,7 @@
+:host { display: flex; flex-direction: column; padding: 20px 14px; background: var(--ink); }
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 10px 26px; color: #fff; font-weight: 600; font-size: 1.05rem; }
+nav { display: grid; gap: 4px; }
+nav a, .site { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: var(--radius-sm); color: #b9c4e0; font-size: 0.95rem; }
+nav a:hover, .site:hover { background: var(--ink-2); color: #fff; }
+nav a.active { background: var(--ink-2); color: #fff; box-shadow: inset 4px 0 0 var(--sun); }
+.site { margin-top: auto; }

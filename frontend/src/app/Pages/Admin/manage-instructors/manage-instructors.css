@@ -1,0 +1,7 @@
+h1 { font-size: 1.8rem; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.notice { margin-bottom: 20px; }
+.row-actions { display: flex; justify-content: flex-end; gap: 8px; }
+form { display: grid; gap: 18px; padding-top: 4px; color: var(--text); }
+form .notice { margin: 0; }
+mat-dialog-actions { gap: 8px; padding: 12px 24px 20px; }

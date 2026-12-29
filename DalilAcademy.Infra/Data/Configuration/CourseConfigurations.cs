@@ -14,6 +14,8 @@ namespace DalilAcademy.Infra.Data.Configuration
             builder.HasKey(c => c.Id);
             builder.Property(c => c.Title).IsRequired().HasMaxLength(200);
             builder.HasIndex(c => c.Title).IsUnique();
+            builder.Property(c => c.Category).HasMaxLength(20);
+            builder.Property(c => c.Description).HasMaxLength(2000);
             builder.Property(c => c.Price).HasPrecision(10, 2);
             builder.HasOne(c => c.Instructor)
                    .WithMany(i => i.Courses)

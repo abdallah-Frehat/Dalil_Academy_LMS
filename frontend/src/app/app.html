@@ -1,0 +1,11 @@
+@if (showPublicShell()) {
+  <app-header></app-header>
+}
+
+<main [class.public-main]="showPublicShell()">
+  <router-outlet></router-outlet>
+</main>
+
+@if (showPublicShell()) {
+  <app-footer></app-footer>
+}
