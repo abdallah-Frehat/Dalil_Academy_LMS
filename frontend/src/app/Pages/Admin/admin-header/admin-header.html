@@ -1,0 +1,7 @@
+<header>
+  <button type="button" class="toggle" aria-label="Menu" [attr.aria-expanded]="menuOpen()" (click)="toggleMenu.emit()">
+    <span class="icon" aria-hidden="true">menu</span>
+  </button>
+  <span class="email">{{ email() }}</span>
+  <button type="button" class="btn btn--line btn--sm" (click)="authService.logOut()">Log out</button>
+</header>

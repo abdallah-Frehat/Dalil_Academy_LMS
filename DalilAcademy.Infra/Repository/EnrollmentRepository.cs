@@ -59,9 +59,16 @@ namespace DalilAcademy.Infra.Repository
             var enrollment = await db.Enrollments.FindAsync(id);
             if (enrollment != null)
             {
-                db.Enrollments.Remove(enrollment);
-                await db.SaveChangesAsync();
-                return true;
+                try
+                {
+                    db.Enrollments.Remove(enrollment);
+                    await db.SaveChangesAsync();
+                    return true;
+                }
+                catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23503" })
+                {
+                    throw new ConflictException("Cannot delete an enrollment that has payments.");
+                }
             }
             return false;
         }

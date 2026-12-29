@@ -1,0 +1,10 @@
+ol { display: grid; grid-template-columns: repeat(3, 1fr); counter-reset: step; margin-bottom: 36px; }
+li { counter-increment: step; position: relative; padding: 52px 32px 0 0; }
+li::before { content: counter(step); position: absolute; z-index: 1; top: 0; left: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--sun); color: var(--ink); font-weight: 600; line-height: 36px; text-align: center; }
+li:not(:last-child)::after { content: ''; position: absolute; top: 16px; left: 36px; right: 0; height: 4px; background: var(--sun); }
+p { color: var(--muted); margin-top: 6px; }
+@media (max-width: 760px) {
+  ol { grid-template-columns: 1fr; }
+  li { padding: 4px 0 32px 56px; }
+  li:not(:last-child)::after { top: 36px; left: 16px; right: auto; bottom: 0; width: 4px; height: auto; }
+}

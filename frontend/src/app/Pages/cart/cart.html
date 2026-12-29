@@ -1,0 +1,67 @@
+<div class="container page">
+  <header class="page-head">
+    <h1>Cart</h1>
+    @if (cart.cartCount() > 1) {
+      <p>Each course is paid for separately on PayPal.</p>
+    }
+  </header>
+
+  @if (checkout.error()) {
+    <p class="notice notice--error" role="alert">{{ checkout.error() }}</p>
+  } @else if (cancelled) {
+    <p class="notice" role="status">The payment was cancelled. You have not been charged.</p>
+  }
+
+  @if (cart.cartCount()) {
+    <ul class="card list">
+      @for (item of cart.cart(); track item.id) {
+        <li>
+          <div class="info">
+            @if (trackOf(item.category); as t) {
+              <span class="track-name" [class]="t.cssClass">{{ t.name }}</span>
+            }
+            <a [routerLink]="['/courses', item.id]">{{ item.title }}</a>
+          </div>
+          <span class="price">{{ item.price ? (item.price | currency: 'USD') : 'Free' }}</span>
+          <div class="row-actions">
+            <button type="button" class="btn btn--sm" [disabled]="checkout.busyCourseId() !== null" (click)="checkout.start(item.id)">
+              {{ checkout.busyCourseId() === item.id ? 'Please wait…' : item.price ? 'Pay with PayPal' : 'Enroll for free' }}
+            </button>
+            <button type="button" class="btn btn--line btn--sm" [attr.aria-label]="'Remove ' + item.title" (click)="cart.removeFromCart(item.id)">
+              Remove
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+    <p class="total">Total for {{ cart.cartCount() }} {{ cart.cartCount() === 1 ? 'course' : 'courses' }} <strong>{{ cart.totalPrice() | currency: 'USD' }}</strong></p>
+  } @else {
+    <div class="empty">
+      <h2>Your cart is empty</h2>
+      <p>Add a course and it will wait for you here.</p>
+      <a routerLink="/courses" class="btn">Browse courses</a>
+    </div>
+  }
+
+  @if (favorites.totalFavorites()) {
+    <section class="saved">
+      <h2>Saved courses</h2>
+      <ul class="card list">
+        @for (item of favorites.favorites(); track item.id) {
+          <li>
+            <div class="info"><a [routerLink]="['/courses', item.id]">{{ item.title }}</a></div>
+            <span class="price">{{ item.price ? (item.price | currency: 'USD') : 'Free' }}</span>
+            <div class="row-actions">
+              <button type="button" class="btn btn--line btn--sm" [disabled]="cart.isInCart(item.id)" (click)="cart.addToCart(item)">
+                {{ cart.isInCart(item.id) ? 'In cart' : 'Add to cart' }}
+              </button>
+              <button type="button" class="btn btn--line btn--sm" [attr.aria-label]="'Remove ' + item.title + ' from saved'" (click)="favorites.removeFromFavorites(item.id)">
+                Remove
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

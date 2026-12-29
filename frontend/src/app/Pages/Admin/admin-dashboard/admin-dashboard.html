@@ -1,0 +1,24 @@
+<header class="page-head"><h1>Dashboard</h1></header>
+
+@if (summary(); as s) {
+  <div class="stats">
+    <a class="card" routerLink="/admin/reports"><span>Revenue</span><strong>{{ s.revenueUsd | currency: 'USD' }}</strong></a>
+    <a class="card" routerLink="/admin/reports"><span>Active enrollments</span><strong>{{ s.activeEnrollments }}</strong></a>
+    <a class="card" routerLink="/admin/courses"><span>Courses</span><strong>{{ s.totalCourses }}</strong></a>
+    <a class="card" routerLink="/admin/students"><span>Students</span><strong>{{ s.totalStudents }}</strong></a>
+  </div>
+  <section class="card">
+    <div class="head">
+      <h2>Latest payments</h2>
+      <a routerLink="/admin/reports">Open reports</a>
+    </div>
+    <app-payments-table [payments]="s.recentPayments.slice(0, 5)" />
+  </section>
+} @else if (error()) {
+  <div class="notice notice--error" role="alert">
+    We could not load the dashboard.
+    <button type="button" class="btn btn--line btn--sm" (click)="load()">Try again</button>
+  </div>
+} @else {
+  <p class="loading" role="status">Loading…</p>
+}

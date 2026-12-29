@@ -1,0 +1,33 @@
+<header class="page-head">
+  <h1>Students</h1>
+  <p>{{ totalCount() }} registered</p>
+</header>
+
+@if (loading()) {
+  <p class="loading" role="status">Loading students…</p>
+} @else if (errorMessage()) {
+  <div class="notice notice--error" role="alert">
+    {{ errorMessage() }}
+    <button type="button" class="btn btn--line btn--sm" (click)="loadStudents(currentPage())">Try again</button>
+  </div>
+} @else {
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th></tr></thead>
+      <tbody>
+        @for (student of students(); track student.id) {
+          <tr>
+            <td><strong>{{ student.fullName }}</strong></td>
+            <td><a [href]="'mailto:' + student.email">{{ student.email }}</a></td>
+            <td>{{ student.phoneNumber || 'Not provided' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3">No students have registered yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (totalPages() > 1) {
+    <app-pagination class="pages" [currentPage]="currentPage()" [totalPages]="totalPages()" [loading]="loading()" (pageChange)="onPageChange($event)" />
+  }
+}

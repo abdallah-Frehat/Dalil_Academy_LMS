@@ -1,0 +1,74 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit course' : 'Add course' }}</h2>
+<mat-dialog-content>
+  <form id="courseDialogForm" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="field wide">
+      <label for="title">Title</label>
+      <input id="title" type="text" class="input" formControlName="title" cdkFocusInitial />
+      @if (form.controls.title.invalid && form.controls.title.touched) {
+        <small class="field-error">
+          {{ form.controls.title.hasError('englishOnly') ? 'Use English letters, numbers and common punctuation.' : 'Enter a title of 3 to 100 characters.' }}
+        </small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="category">Track</label>
+      <select id="category" class="input" formControlName="category">
+        <option value="">Not set</option>
+        @for (track of tracks; track track.code) {
+          <option [value]="track.code">{{ track.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="price">Price (USD)</label>
+      <input id="price" type="number" class="input" formControlName="price" min="0" step="0.01" />
+      @if (form.controls.price.invalid && form.controls.price.touched) {
+        <small class="field-error">Enter a price from 0 to 99999.</small>
+      }
+    </div>
+
+    @if (!isEdit) {
+      <div class="field wide">
+        <label for="instructor">Instructor</label>
+        <select id="instructor" class="input" formControlName="instructorId">
+          <option [ngValue]="0" disabled>Choose an instructor</option>
+          @for (item of instructors(); track item.id) {
+            <option [ngValue]="item.id">{{ item.fullName }}</option>
+          }
+        </select>
+        @if (form.controls.instructorId.invalid && form.controls.instructorId.touched) {
+          <small class="field-error">Choose an instructor.</small>
+        }
+      </div>
+    }
+
+    <div class="field wide">
+      <label for="description">Description</label>
+      <textarea id="description" class="input" formControlName="description" rows="4"></textarea>
+      @if (form.controls.description.invalid && form.controls.description.touched) {
+        <small class="field-error">Keep the description under 2000 characters.</small>
+      }
+    </div>
+
+    <div class="field wide">
+      <label for="image">Image (JPG, PNG or WebP, up to 2 MB)</label>
+      <input id="image" class="input" type="file" accept=".jpg,.jpeg,.png,.webp" (change)="onFileSelected($event)" />
+      @if (previewUrl()) {
+        <img [src]="previewUrl()" alt="Selected course image" />
+      }
+    </div>
+  </form>
+
+  @if (errorMessage()) {
+    <p class="notice notice--error" role="alert">{{ errorMessage() }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" class="btn btn--line btn--sm" (click)="closeDialog()" [disabled]="isSubmitting()">Cancel</button>
+  <button type="submit" class="btn btn--sm" form="courseDialogForm" [disabled]="isSubmitting()">
+    {{ isSubmitting() ? 'Saving…' : isEdit ? 'Save changes' : 'Add course' }}
+  </button>
+</mat-dialog-actions>

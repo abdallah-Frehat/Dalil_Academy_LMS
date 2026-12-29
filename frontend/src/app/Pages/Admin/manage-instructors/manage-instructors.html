@@ -1,0 +1,80 @@
+<header class="page-head head">
+  <div>
+    <h1>Instructors</h1>
+    <p>Every course needs an instructor before you can add it.</p>
+  </div>
+  <button type="button" class="btn" (click)="openForm(formDialog)"><span class="icon" aria-hidden="true">add</span> Add instructor</button>
+</header>
+
+@if (pageError()) {
+  <p class="notice notice--error" role="alert">{{ pageError() }}</p>
+}
+
+@if (loading()) {
+  <p class="loading" role="status">Loading instructors…</p>
+} @else if (loadError()) {
+  <div class="notice notice--error" role="alert">
+    We could not load the instructors.
+    <button type="button" class="btn btn--line btn--sm" (click)="load()">Try again</button>
+  </div>
+} @else {
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Email</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+        @for (item of instructors(); track item.id) {
+          <tr>
+            <td><strong>{{ item.fullName }}</strong></td>
+            <td><a [href]="'mailto:' + item.email">{{ item.email }}</a></td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn--line btn--sm" [attr.aria-label]="'Edit ' + item.fullName" (click)="openForm(formDialog, item)">Edit</button>
+                <button type="button" class="btn btn--danger btn--sm" [attr.aria-label]="'Delete ' + item.fullName" (click)="confirmDelete(deleteDialog, item)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3">No instructors yet. Add the first one.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<ng-template #formDialog>
+  <h2 mat-dialog-title>{{ editing() ? 'Edit instructor' : 'Add instructor' }}</h2>
+  <mat-dialog-content>
+    <form id="instructorForm" [formGroup]="form" (ngSubmit)="save()">
+      <div class="field">
+        <label for="fullName">Full name</label>
+        <input id="fullName" class="input" formControlName="fullName" cdkFocusInitial />
+        @if (form.controls.fullName.invalid && form.controls.fullName.touched) {
+          <small class="field-error">Enter a name of up to 50 characters.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" class="input" formControlName="email" />
+        @if (form.controls.email.invalid && form.controls.email.touched) {
+          <small class="field-error">Enter a valid email address.</small>
+        }
+      </div>
+      @if (formError()) {
+        <p class="notice notice--error" role="alert">{{ formError() }}</p>
+      }
+    </form>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" class="btn btn--line btn--sm" mat-dialog-close>Cancel</button>
+    <button type="submit" form="instructorForm" class="btn btn--sm" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save instructor' }}</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #deleteDialog let-instructor>
+  <h2 mat-dialog-title>Delete {{ instructor.fullName }}?</h2>
+  <mat-dialog-content>You can’t undo this. Instructors who still have courses can’t be deleted.</mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" class="btn btn--line btn--sm" [mat-dialog-close]="false">Cancel</button>
+    <button type="button" class="btn btn--danger btn--sm" [mat-dialog-close]="true">Delete instructor</button>
+  </mat-dialog-actions>
+</ng-template>

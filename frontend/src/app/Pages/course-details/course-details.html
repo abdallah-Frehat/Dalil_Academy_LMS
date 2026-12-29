@@ -1,0 +1,58 @@
+<div class="container page">
+  <a routerLink="/courses" class="back"><span class="icon" aria-hidden="true">arrow_back</span> All courses</a>
+
+  @if (course(); as c) {
+    <div class="layout">
+      <div class="main">
+        @if (track(); as t) {
+          <span class="track-name" [class]="t.cssClass">{{ t.name }}</span>
+        }
+        <h1>{{ c.title }}</h1>
+        <p class="by">Taught by {{ c.instructorName }}</p>
+
+        <nav class="tabs" aria-label="Course sections">
+          <a routerLink="./" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Overview</a>
+          <a routerLink="./lessons" routerLinkActive="active">Lessons</a>
+          <a routerLink="./reviews" routerLinkActive="active">Reviews</a>
+        </nav>
+        <router-outlet />
+      </div>
+
+      <aside class="card buy">
+        <app-course-cover [image]="c.imageUrl" [category]="c.category" />
+        <div class="buy-body">
+          <p class="price">{{ c.price ? (c.price | currency: 'USD') : 'Free' }}</p>
+          @if (checkout.error()) {
+            <p class="notice notice--error" role="alert">{{ checkout.error() }}</p>
+          }
+          @if (enrolled()) {
+            <p class="notice notice--ok">You are enrolled in this course.</p>
+            <a routerLink="/my-courses" class="btn btn--block">Go to My courses</a>
+          } @else if (auth.isAdmin()) {
+            <a routerLink="/admin/courses" class="btn btn--line btn--block">Manage courses</a>
+          } @else {
+            <button type="button" class="btn btn--block" [disabled]="checkout.busyCourseId() !== null" (click)="checkout.start(c.id)">
+              {{ checkout.busyCourseId() === c.id ? 'Please wait…' : c.price ? 'Pay with PayPal' : 'Enroll for free' }}
+            </button>
+            @if (cart.isInCart(c.id)) {
+              <a routerLink="/cart" class="btn btn--line btn--block">View cart</a>
+            } @else {
+              <button type="button" class="btn btn--line btn--block" (click)="addToCart(c)">Add to cart</button>
+            }
+            @if (c.price) {
+              <p class="hint">One payment. You confirm it on PayPal’s page.</p>
+            }
+          }
+        </div>
+      </aside>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="empty">
+      <h1>Course unavailable</h1>
+      <p>{{ errorMessage() }}</p>
+      <a routerLink="/courses" class="btn">Browse courses</a>
+    </div>
+  } @else {
+    <p class="loading" role="status">Loading course…</p>
+  }
+</div>

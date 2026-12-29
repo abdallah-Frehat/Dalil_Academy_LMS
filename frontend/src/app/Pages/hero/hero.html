@@ -1,0 +1,37 @@
+<section class="hero">
+  <div class="container layout">
+    <div class="copy">
+      <h1>Know where you’re going. Learn how to get there.</h1>
+      <p>
+        Dalil means guide. Pick a track, follow it course by course with an experienced instructor,
+        and go from the fundamentals to work you can show.
+      </p>
+      <div class="cta">
+        <a routerLink="/courses" class="btn btn--sun">Browse courses</a>
+        <a routerLink="/" fragment="tracks" class="btn ghost">Compare the tracks</a>
+      </div>
+    </div>
+
+    <svg class="map" viewBox="0 0 600 420" role="img" aria-labelledby="map-title">
+      <title id="map-title">
+        Three learning tracks leaving one starting point: Full Stack, Quality Assurance and Data Science
+      </title>
+      <g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+        <path class="line fs" pathLength="1" d="M42 210 H92 Q112 210 122 192 L160 108 Q170 88 192 88 H560" />
+        <path class="line qa" pathLength="1" d="M42 210 H560" />
+        <path class="line data" pathLength="1" d="M42 210 H92 Q112 210 122 228 L160 312 Q170 332 192 332 H560" />
+      </g>
+      <g class="stops">
+        @for (route of routes; track route.name) {
+          <text class="route" x="196" [attr.y]="route.y - 26" [style.fill]="route.color">{{ route.name }}</text>
+          @for (stop of route.stops; track stop; let i = $index) {
+            <circle [attr.cx]="250 + i * 140" [attr.cy]="route.y" r="10" [attr.stroke]="route.color" />
+            <text [attr.x]="250 + i * 140" [attr.y]="route.y + 38" text-anchor="middle">{{ stop }}</text>
+          }
+        }
+      </g>
+      <circle class="start" cx="42" cy="210" r="19" />
+      <text class="start-label" x="42" y="258" text-anchor="middle">Start</text>
+    </svg>
+  </div>
+</section>

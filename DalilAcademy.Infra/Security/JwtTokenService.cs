@@ -24,9 +24,9 @@ namespace DalilAcademy.Infra.Security
                 Expires = expiresAt,
                 Subject = new ClaimsIdentity(
              [
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role)
+                new Claim("sub", user.Id.ToString()), // ASP.NET يحولها إلى ClaimTypes.NameIdentifier
+                new Claim("email", user.Email),
+                new Claim("role", user.Role)
                 ]),
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
                    SecurityAlgorithms.HmacSha256Signature)

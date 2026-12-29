@@ -14,7 +14,7 @@ using System.Reflection.Metadata.Ecma335;
 
 namespace DalilAcademy.API.Controllers
 {
-   
+
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
@@ -23,22 +23,24 @@ namespace DalilAcademy.API.Controllers
     {
 
         [HttpGet("paged")]
+        [AllowAnonymous]
         public async Task<ActionResult<PageResult<CourseResponseDTO>>> GetPagedAsync(
              [FromQuery] int page = 1,
              [FromQuery] int pageSize = 10,
              [FromQuery] decimal? minPrice = null,
              [FromQuery] decimal? maxPrice = null,
-             [FromQuery] string? search = null)
+             [FromQuery] string? search = null,
+             [FromQuery] string? category = null)
         {
             {
                 page = Math.Max(page, 1);
                 pageSize = Math.Clamp(pageSize, 1, 50);
 
-                var result = await courseService.GetPagedAsync(page, pageSize, minPrice, maxPrice, search);
+                var result = await courseService.GetPagedAsync(page, pageSize, minPrice, maxPrice, search, category);
                 return Ok(result);
             }
         }
-    
+
         //private readonly ICourseService _courseService;
         //public CoursesController(ICourseService courseService)
         //{
@@ -87,6 +89,7 @@ namespace DalilAcademy.API.Controllers
         }
         // Create
         [HttpPost]
+
         [Authorize(Roles = Roles.Admin)]
         //public async Task<ActionResult<CourseResponseDTO>> Create(Course course)دون استخدام  ال DTO
 
@@ -142,8 +145,7 @@ namespace DalilAcademy.API.Controllers
         {
             await using var stream = file.OpenReadStream();
             var url = await images.SaveCourseImageAsync(stream, file.FileName, file.Length);
-            return Ok(new {imageUrl = url});
+            return Ok(new { imageUrl = url });
         }
-     }
+    }
 }
-

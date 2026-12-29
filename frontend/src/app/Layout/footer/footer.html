@@ -1,0 +1,27 @@
+<footer class="footer">
+  <div class="container cols">
+    <div class="about">
+      <p class="name">Dalil Academy</p>
+      <p>Practical courses in Full Stack development, Quality Assurance and Data Science.</p>
+    </div>
+    <nav aria-label="Tracks">
+      <h2>Tracks</h2>
+      @for (track of tracks; track track.code) {
+        <a routerLink="/courses" [queryParams]="{ category: track.code }">{{ track.name }}</a>
+      }
+    </nav>
+    <nav aria-label="Academy">
+      <h2>Academy</h2>
+      <a routerLink="/courses">All courses</a>
+      <a routerLink="/about">About</a>
+      <a routerLink="/pricing">Pricing</a>
+    </nav>
+    <div>
+      <h2>Contact</h2>
+      <a href="mailto:admin@dalil.com">admin&#64;dalil.com</a>
+      <span>Amman, Jordan</span>
+      <a routerLink="/contact">Send a message</a>
+    </div>
+  </div>
+  <p class="container legal">&copy; {{ currentYear }} Dalil Academy</p>
+</footer>

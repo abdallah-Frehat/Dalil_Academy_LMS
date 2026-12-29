@@ -1,0 +1,7 @@
+<a class="brand" routerLink="/admin/dashboard"><img src="/assets/img/dalil-mark.svg" alt="" width="34" height="34" /> Dalil Admin</a>
+<nav aria-label="Admin">
+  @for (link of links; track link.path) {
+    <a [routerLink]="link.path" routerLinkActive="active"><span class="icon" aria-hidden="true">{{ link.icon }}</span> {{ link.label }}</a>
+  }
+</nav>
+<a class="site" routerLink="/"><span class="icon" aria-hidden="true">arrow_back</span> Back to website</a>

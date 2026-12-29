@@ -8,9 +8,11 @@ namespace DalilAcademy.Infra.Storage
 {
     public class LocalImageService : IImageService
     {
-        private readonly string _folder = Path.Combine
-            (Directory.GetCurrentDirectory(), "wwwroot", "images", "Courses");
+        private readonly string _folder = Path.Combine(
+            Directory.GetCurrentDirectory(), "wwwroot", "images", "Courses");
+
         private readonly string[] Allowed = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
+
         public async Task<string> SaveCourseImageAsync(Stream content, string fileName, long length)
         {
             if (length == 0 || length > 2 * 1024 * 1024)
@@ -23,12 +25,12 @@ namespace DalilAcademy.Infra.Storage
             Directory.CreateDirectory(_folder);
             var name = $"{Guid.NewGuid()}{ext}";
 
-            await using var file = File.Create(Path.Combine(_folder, name));//والusing استخدمانها عشان  يسكر الملف  بنفسه  
-                                                                            //ينشى ملف فاضي  
-            await content.CopyToAsync(file); // ينسخ  محتوى  الصورة اللي  وصلتنا  
+            await using var file = File.Create(Path.Combine(_folder, name));
+            await content.CopyToAsync(file);
 
-            return"/images/Courses" + name;
+            return $"/images/Courses/{name}";
         }
+
         public void DeleteCourseImage(string imageUrl)
         {
             if (string.IsNullOrEmpty(imageUrl)) return;
@@ -36,6 +38,5 @@ namespace DalilAcademy.Infra.Storage
             if (File.Exists(path))
                 File.Delete(path);
         }
-
     }
 }

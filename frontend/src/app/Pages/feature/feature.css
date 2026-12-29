@@ -1,0 +1,11 @@
+.tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px; }
+.track { display: flex; flex-direction: column; padding: 28px; border-radius: var(--radius); background: var(--mist); color: var(--text); transition: background-color 0.18s; }
+.track:hover { background: #e9eff8; color: var(--text); }
+h3 { font-size: 1.35rem; margin-bottom: 10px; }
+ul { margin: 24px 0 28px 5px; }
+li { position: relative; padding: 0 0 18px 26px; border-left: 4px solid var(--track); line-height: 1.3; }
+li:last-child { border-color: transparent; padding-bottom: 0; }
+li::before { content: ''; position: absolute; left: -10px; top: 0; width: 8px; height: 8px; border: 4px solid var(--track); border-radius: 50%; background: #fff; box-sizing: content-box; }
+.go { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; color: var(--blue); font-weight: 500; }
+.go .icon { transition: transform 0.18s; }
+.track:hover .go .icon { transform: translateX(4px); }

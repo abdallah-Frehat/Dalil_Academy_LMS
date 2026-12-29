@@ -17,6 +17,9 @@ namespace DalilAcademy.API.Middleware
                 // إذا كانت الـ ValidationException خاصة بـ FluentValidation
                 FluentValidation.ValidationException => (StatusCodes.Status400BadRequest, "Validation failed"),
                 NotFoundException => (StatusCodes.Status404NotFound, "Resource not found"),
+                InvalidFileException => (StatusCodes.Status400BadRequest, "Invalid file"),
+                UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+                PaymentGatewayException => (StatusCodes.Status503ServiceUnavailable, "Payment service unavailable"),
                 ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
                 _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
             };
@@ -30,7 +33,8 @@ namespace DalilAcademy.API.Middleware
             {
                 Status = statusCode,
                 Title = title,
-                Detail = exception is NotFoundException or ConflictException ? exception.Message : null
+                Detail = exception is NotFoundException or ConflictException or InvalidFileException
+                    or UnauthorizedAccessException or PaymentGatewayException ? exception.Message : null
             };
 
             // معالجة أخطاء FluentValidation وتجميعها بشكل صحيح

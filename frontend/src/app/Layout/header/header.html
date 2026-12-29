@@ -1,0 +1,48 @@
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" routerLink="/" aria-label="Dalil Academy home">
+      <img src="/assets/img/dalil-mark.svg" alt="" width="38" height="38" />
+      <span>Dalil <b>Academy</b></span>
+    </a>
+
+    <nav id="site-nav" class="nav" [class.is-open]="menuOpen()" (click)="menuOpen.set(false)" aria-label="Main">
+      <a routerLink="/courses" routerLinkActive="active">Courses</a>
+      <a routerLink="/pricing" routerLinkActive="active">Pricing</a>
+      <a routerLink="/about" routerLinkActive="active">About</a>
+      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      @if (authService.isLoggedIn()) {
+        <span class="nav-split"></span>
+        @if (authService.isAdmin()) {
+          <a routerLink="/admin">Admin</a>
+        } @else {
+          <a routerLink="/my-courses" routerLinkActive="active">My courses</a>
+        }
+        <button type="button" (click)="authService.logOut()">Log out</button>
+      }
+    </nav>
+
+    <div class="actions">
+      @if (!authService.isAdmin()) {
+        <a class="cart" routerLink="/cart" [attr.aria-label]="'Cart, ' + cart.cartCount() + ' courses'">
+          <span class="icon" aria-hidden="true">shopping_cart</span>
+          @if (cart.cartCount() > 0) {
+            <span class="count" aria-hidden="true">{{ cart.cartCount() }}</span>
+          }
+        </a>
+      }
+      @if (!authService.isLoggedIn()) {
+        <a class="btn btn--sm" routerLink="/login">Log in</a>
+      }
+      <button
+        type="button"
+        class="toggle"
+        aria-controls="site-nav"
+        aria-label="Menu"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menuOpen.set(!menuOpen())"
+      >
+        <span class="icon" aria-hidden="true">{{ menuOpen() ? 'close' : 'menu' }}</span>
+      </button>
+    </div>
+  </div>
+</header>

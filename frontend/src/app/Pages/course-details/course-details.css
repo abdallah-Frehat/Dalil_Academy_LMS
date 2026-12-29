@@ -1,0 +1,17 @@
+.back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 28px; }
+.layout { display: grid; grid-template-columns: 1fr 340px; gap: 56px; align-items: start; }
+.main { min-width: 0; }
+h1 { margin: 10px 0 8px; overflow-wrap: anywhere; }
+.by { color: var(--muted); }
+.tabs { display: flex; gap: 28px; margin: 36px 0 28px; border-bottom: 1px solid var(--line); }
+.tabs a { padding: 12px 0; margin-bottom: -1px; border-bottom: 3px solid transparent; color: var(--muted); }
+.tabs a:hover { color: var(--ink); }
+.tabs a.active { border-color: var(--blue); color: var(--ink); font-weight: 500; }
+.buy { position: sticky; top: calc(var(--header) + 24px); overflow: hidden; }
+.buy-body { display: grid; gap: 12px; padding: 24px; }
+.price { color: var(--ink); font-size: 1.9rem; font-weight: 600; line-height: 1.2; }
+.hint { color: var(--muted); font-size: 0.88rem; text-align: center; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 32px; }
+  .buy { position: static; order: -1; }
+}
